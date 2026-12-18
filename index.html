@@ -681,7 +681,9 @@ async function loadAll(){
       S.holidays=new Set(h.holidays||[]);
     }
     if(d&&d.status==='ok'){
-      const all=d.bookings||[];
+      // 115/12/18 資安：後端已不回傳人事號／電話；畫面上的文字一律先跳脫，避免有人在姓名、事由塞程式碼
+      const escH=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const all=(d.bookings||[]).map(b=>{const o={};for(const k in b)o[k]=escH(b[k]);return o;});
       S.roomBk=all.filter(b=>b.type==='room');
       S.laptopBk=all.filter(b=>b.type==='laptop'||b.needLaptop==='是');
       renderCal();
